@@ -2,13 +2,16 @@ import { createClient } from '@supabase/supabase-js'
 import { config } from '@/lib/env-config'
 
 // Validate configuration before creating client
-if (!config.supabaseUrl || !config.supabaseAnonKey) {
-  console.warn('Supabase configuration missing. Using mock data.')
+if (!config.supabaseUrl || !config.supabaseAnonKey || config.supabaseAnonKey === 'YOUR_REAL_ANON_KEY_HERE') {
+  console.warn('Supabase configuration missing or using placeholder. Using mock data mode.');
 }
 
-export const supabase = config.supabaseUrl && config.supabaseAnonKey 
-  ? createClient(config.supabaseUrl, config.supabaseAnonKey)
-  : null
+// Check if we have valid configuration
+const isValidConfig = config.isConfigured();
+
+export const supabase = isValidConfig 
+  ? createClient(config.supabaseUrl!, config.supabaseAnonKey!)
+  : null;
 
 // Database table types (based on your schema)
 export interface Database {
@@ -20,18 +23,80 @@ export interface Database {
           email: string
           name: string
           created_at: string
+          email_verified: boolean
+          avatar_url?: string
+          phone?: string
+          timezone: string
+          currency: string
+          date_format: string
         }
         Insert: {
           id?: string
           email: string
           name: string
           created_at?: string
+          email_verified?: boolean
+          avatar_url?: string
+          phone?: string
+          timezone?: string
+          currency?: string
+          date_format?: string
         }
         Update: {
           id?: string
           email?: string
           name?: string
           created_at?: string
+          email_verified?: boolean
+          avatar_url?: string
+          phone?: string
+          timezone?: string
+          currency?: string
+          date_format?: string
+        }
+      }
+      user_profiles: {
+        Row: {
+          id: string
+          user_id: string
+          bio?: string
+          default_currency: string
+          timezone: string
+          date_format: string
+          language: string
+          notifications_enabled: boolean
+          email_notifications: boolean
+          push_notifications: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          bio?: string
+          default_currency?: string
+          timezone?: string
+          date_format?: string
+          language?: string
+          notifications_enabled?: boolean
+          email_notifications?: boolean
+          push_notifications?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          bio?: string
+          default_currency?: string
+          timezone?: string
+          date_format?: string
+          language?: string
+          notifications_enabled?: boolean
+          email_notifications?: boolean
+          push_notifications?: boolean
+          created_at?: string
+          updated_at?: string
         }
       }
       spaces: {

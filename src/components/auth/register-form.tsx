@@ -40,6 +40,7 @@ export function RegisterForm({ onRegister, onSwitchToLogin }: RegisterFormProps)
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const form = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
@@ -54,6 +55,7 @@ export function RegisterForm({ onRegister, onSwitchToLogin }: RegisterFormProps)
   const onSubmit = async (data: RegisterFormData) => {
     const startTime = Date.now();
     setIsLoading(true);
+    setError(null);
     
     errorHandler.logUserAction('submit_register_form', 'RegisterForm', { 
       email: data.email,
@@ -68,15 +70,15 @@ export function RegisterForm({ onRegister, onSwitchToLogin }: RegisterFormProps)
         name: validated.name 
       });
       
-      // Simulate API call delay
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
       errorHandler.logPerformance('Register submission', Date.now() - startTime);
       
       onRegister(validated);
       
     } catch (error) {
+      let errorMessage = 'Registration failed. Please try again.';
+      
       if (error instanceof z.ZodError) {
+        errorMessage = error.errors[0]?.message || 'Validation error';
         errorHandler.logError(
           ErrorCategory.VALIDATION,
           'Register form validation failed',
@@ -91,6 +93,16 @@ export function RegisterForm({ onRegister, onSwitchToLogin }: RegisterFormProps)
           }
         );
       } else {
+        if (error instanceof Error) {
+          if (error.message.includes('Supabase not configured')) {
+            errorMessage = '🔧 Supabase not configured. Go to https://supabase.com/dashboard/project/flvhmuawxntjoeifxlbz/settings/api to get your API key, then update your .env file with: VITE_SUPABASE_ANON_KEY=your-real-key-here';
+          } else if (error.message.includes('User already registered')) {
+            errorMessage = 'An account with this email already exists.';
+          } else {
+            errorMessage = error.message;
+          }
+        }
+        
         errorHandler.logError(
           ErrorCategory.AUTH,
           'Registration failed',
@@ -102,14 +114,53 @@ export function RegisterForm({ onRegister, onSwitchToLogin }: RegisterFormProps)
           }
         );
       }
+      
+      setError(errorMessage);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleOAuthLogin = (provider: string) => {
+  const handleOAuthLogin = async (provider: string) => {
     errorHandler.logUserAction('oauth_register_click', 'RegisterForm', { provider });
-    // OAuth login logic would go here
+    
+    setIsLoading(true);
+    setError(null);
+    
+    try {
+      const { authService } = await import('@/backend/services/auth-service');
+      
+      if (provider === 'github') {
+        await authService.loginWithGitHub();
+      }
+    } catch (error) {
+      let errorMessage = 'OAuth registration failed. Please try again.';
+      
+      if (error instanceof Error) {
+        if (error.message.includes('Unsupported provider') || error.message.includes('not enabled')) {
+          errorMessage = 'GitHub OAuth is not configured in Supabase. Go to Supabase Dashboard → Authentication → Providers → Enable GitHub.';
+        } else if (error.message.includes('Supabase not configured')) {
+          errorMessage = '🔧 GitHub OAuth requires Supabase. Get your API key from https://supabase.com/dashboard/project/flvhmuawxntjoeifxlbz/settings/api and enable GitHub OAuth in Authentication → Providers.';
+        } else {
+          errorMessage = error.message;
+        }
+      }
+      
+      setError(errorMessage);
+      
+      errorHandler.logError(
+        ErrorCategory.AUTH,
+        'OAuth registration failed',
+        error as Error,
+        {
+          componentName: 'RegisterForm',
+          action: 'oauth_register',
+          provider,
+        }
+      );
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -121,6 +172,13 @@ export function RegisterForm({ onRegister, onSwitchToLogin }: RegisterFormProps)
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {/* Error Display */}
+        {error && (
+          <div className="bg-destructive/15 border border-destructive/50 text-destructive p-3 rounded-md text-sm">
+            {error}
+          </div>
+        )}
+        
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           {/* Name Field */}
           <div className="space-y-2">

@@ -19,7 +19,12 @@ export const config = {
   
   // Validation
   isConfigured: () => {
-    return !!(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY);
+    const hasUrl = !!import.meta.env.VITE_SUPABASE_URL;
+    const hasKey = !!import.meta.env.VITE_SUPABASE_ANON_KEY;
+    const keyNotPlaceholder = import.meta.env.VITE_SUPABASE_ANON_KEY !== 'YOUR_REAL_ANON_KEY_HERE';
+    const keyLongEnough = import.meta.env.VITE_SUPABASE_ANON_KEY && import.meta.env.VITE_SUPABASE_ANON_KEY.length > 50;
+    
+    return hasUrl && hasKey && keyNotPlaceholder && keyLongEnough;
   }
 };
 

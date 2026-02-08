@@ -18,13 +18,18 @@ interface HeaderProps {
   showCreateButton?: boolean;
   userName?: string;
   onLogout?: () => void;
+  onNavigate?: (page: 'profile' | 'settings') => void;
 }
 
-export function Header({ onCreateSpace, showCreateButton = false, userName, onLogout }: HeaderProps) {
+export function Header({ onCreateSpace, showCreateButton = false, userName, onLogout, onNavigate }: HeaderProps) {
   const handleUserAction = (action: string) => {
     errorHandler.logUserAction(action, 'Header');
     if (action === 'logout_click') {
       onLogout?.();
+    } else if (action === 'profile_click') {
+      onNavigate?.('profile');
+    } else if (action === 'settings_click') {
+      onNavigate?.('settings');
     }
   };
 

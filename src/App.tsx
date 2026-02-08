@@ -2,12 +2,15 @@
 
 import { AuthProvider } from '@/hooks/use-auth';
 import { AppRoutes } from '@/app/routes';
+import { ErrorBoundary } from '@/components/error-boundary';
 
 function App() {
   return (
-    <AuthProvider>
-      <AppRoutes />
-    </AuthProvider>
+    <ErrorBoundary componentName="App">
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }
 

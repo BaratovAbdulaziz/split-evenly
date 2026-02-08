@@ -18,7 +18,12 @@ export function useSpaces() {
       const spacesData = await spaceService.getSpaces();
       setSpaces(spacesData);
     } catch (err) {
-      setError('Failed to load spaces');
+      console.error('Spaces load error:', err);
+      if (err instanceof Error) {
+        setError('Failed to load spaces: ' + err.message);
+      } else {
+        setError('Failed to load spaces');
+      }
     } finally {
       setIsLoading(false);
     }
@@ -30,7 +35,16 @@ export function useSpaces() {
       setSpaces(prev => [...prev, newSpace]);
       return newSpace;
     } catch (err) {
-      setError('Failed to create space');
+      console.error('Space creation error:', err);
+      if (err instanceof Error) {
+        if (err.message.includes('Supabase not configured')) {
+          setError('🔧 Cannot create spaces: Supabase not configured. Please set up your database connection first.');
+        } else {
+          setError('Failed to create space: ' + err.message);
+        }
+      } else {
+        setError('Failed to create space');
+      }
       throw err;
     }
   };

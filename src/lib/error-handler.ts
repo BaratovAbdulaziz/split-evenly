@@ -15,6 +15,7 @@ interface ErrorContext {
   requestData?: any;
   responseData?: any;
   additionalInfo?: Record<string, any>;
+  provider?: string;
 }
 
 class AppErrorHandler {

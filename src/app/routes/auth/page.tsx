@@ -5,6 +5,7 @@ import { RootLayout } from '../../layout';
 import { useAuth } from '@/hooks/use-auth';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
+import { AuthFormData } from '@/types';
 
 type AuthMode = 'login' | 'register';
 
@@ -12,21 +13,25 @@ export function AuthPage() {
   const [authMode, setAuthMode] = useState<AuthMode>('login');
   const { login, register, isLoading } = useAuth();
 
-  const handleLogin = async (data: any) => {
+  const handleLogin = async (data: AuthFormData) => {
     try {
       await login(data);
       toast.success('Welcome back! You have successfully logged in.');
     } catch (error) {
-      toast.error('Login failed. Please check your credentials.');
+      // Error is handled and displayed in the login form
+      // No need to show additional toast error
+      console.error('Login error handled by form:', error);
     }
   };
 
-  const handleRegister = async (data: any) => {
+  const handleRegister = async (data: AuthFormData) => {
     try {
       await register(data);
       toast.success('Account created successfully! Welcome to Split Evenly.');
     } catch (error) {
-      toast.error('Registration failed. Please try again.');
+      // Error is handled and displayed in the register form
+      // No need to show additional toast error
+      console.error('Register error handled by form:', error);
     }
   };
 

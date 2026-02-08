@@ -3,11 +3,53 @@ export interface User {
   email: string;
   name: string;
   createdAt: string;
+  emailVerified?: boolean;
+  avatarUrl?: string;
+  phone?: string;
+  timezone?: string;
+  currency?: string;
+  dateFormat?: string;
+}
+
+export interface UserProfile {
+  id: string;
+  userId: string;
+  bio?: string;
+  defaultCurrency: string;
+  timezone: string;
+  dateFormat: string;
+  language: string;
+  notificationsEnabled: boolean;
+  emailNotifications: boolean;
+  pushNotifications: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface AuthFormData {
   email: string;
-  password?: string;
+  password: string;
+  name?: string;
+}
+
+export interface UpdateProfileData {
+  name?: string;
+  email?: string;
+  bio?: string;
+  timezone?: string;
+  currency?: string;
+  dateFormat?: string;
+  language?: string;
+  notificationsEnabled?: boolean;
+  emailNotifications?: boolean;
+  pushNotifications?: boolean;
+  avatarUrl?: string;
+  avatarFile?: File;
+}
+
+export interface AuthFormData {
+  email: string;
+  password: string;
   name?: string;
 }
 

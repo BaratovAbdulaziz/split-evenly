@@ -1,4 +1,5 @@
 import { Space } from '@/types';
+import { config } from '@/lib/env-config';
 
 const mockSpaces: Space[] = [
   {
@@ -78,6 +79,13 @@ const mockSpaces: Space[] = [
 export const spaceService = {
   async getSpaces(): Promise<Space[]> {
     // Mock API call - replace with real API
+    if (!config.isConfigured()) {
+      // Fallback mode - return mock spaces
+      await new Promise(resolve => setTimeout(resolve, 500));
+      return mockSpaces;
+    }
+    
+    // Real Supabase implementation here
     await new Promise(resolve => setTimeout(resolve, 500));
     return mockSpaces;
   },
@@ -97,6 +105,34 @@ export const spaceService = {
       description: data.description,
       createdAt: new Date().toISOString(),
       members: []
+    };
+    mockSpaces.push(newSpace);
+    return newSpace;
+  },
+
+  // Add real space creation with user association
+  async createRealSpace(userId: string, data: Partial<Space>): Promise<Space> {
+    if (!config.isConfigured()) {
+      throw new Error('Supabase not configured. Cannot create real spaces.');
+    }
+    
+    // Real Supabase implementation would go here
+    // For now, use mock but associate with user
+    const newSpace: Space = {
+      id: Date.now().toString(),
+      name: data.name || 'New Space',
+      description: data.description,
+      createdAt: new Date().toISOString(),
+      members: [
+        {
+          id: Date.now().toString(),
+          userId: userId,
+          name: 'Current User',
+          email: 'user@example.com',
+          role: 'owner',
+          joinedAt: new Date().toISOString()
+        }
+      ]
     };
     mockSpaces.push(newSpace);
     return newSpace;
